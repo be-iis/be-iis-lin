@@ -1,7 +1,26 @@
 import ctypes
 import unittest
+from unittest.mock import patch
 
 from beiis_lin import gpio_irq
+from beiis_lin.i2c_transport import I2CBytePipe, REG_APP_TX_COUNT, REG_APP_TX_DATA
+
+
+class PollingTransportTest(unittest.TestCase):
+    def test_receive_without_requesting_a_gpio(self):
+        frame = bytes((2, 3, 1, 0, 0xAB))
+        for gpio in (None, 6):
+            with self.subTest(gpio=gpio), patch("beiis_lin.i2c_transport.SMBus"), patch.object(
+                gpio_irq, "gpio_chips", side_effect=AssertionError("unexpected GPIO access")
+            ):
+                pipe = I2CBytePipe(irq_gpio=gpio)
+                self.addCleanup(pipe.close)
+                self.assertFalse(pipe.irq_info()["enabled"])
+                with patch.object(pipe, "_read_reg", side_effect=[b"\x00", bytes([len(frame)]), frame]) as read_reg:
+                    self.assertEqual(pipe.app_recv(instance=2, channel=3), (2, 3, b"\xab"))
+                self.assertEqual([call.args for call in read_reg.call_args_list], [
+                    (REG_APP_TX_COUNT, 1), (REG_APP_TX_COUNT, 1), (REG_APP_TX_DATA, len(frame)),
+                ])
 
 
 class GpioIrqAbiTest(unittest.TestCase):

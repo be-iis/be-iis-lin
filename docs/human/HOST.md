@@ -92,29 +92,10 @@ For LAN testing, use the SSH stream-local forwarding procedure in
 provides transport security and host authentication.
 
 
-## Host IRQ
+## Host polling
 
-On Raspberry Pi hardware, `beiis-lind` uses GPIO6 by default as the isolated
-STM32 host-notification input.
-
-The daemon accesses the GPIO directly through Linux GPIO character ABI v2 and
-does not require a Python `gpiod` package.
-
-Default:
-
-```sh
-.venv/bin/beiis-lind --irq-gpio 6
-```
-
-An explicit GPIO chip name/path may be supplied with `--irq-chip`. The daemon
-automatically prefers RP1/pinctrl GPIO chips when no chip is specified.
-
-To force the compatibility polling path:
-
-```sh
-.venv/bin/beiis-lind --no-irq
-```
-
-If GPIO acquisition fails, the normal daemon continues with polling and reports
-the reason in its `info` reply. Hardware performance tests require the IRQ to
-be active so a polling run cannot be mistaken for an interrupt-driven result.
+Start `beiis-lind` with its normal bus and address settings. On a receive
+request it reads `APP_TX_COUNT` over I2C and sleeps for up to 1 ms between
+empty reads. The PC6-to-GPIO6 line can be left disconnected. The daemon
+reports `irq.enabled: false`. Older command lines using `--no-irq`,
+`--irq-gpio` or `--irq-chip` also use polling.

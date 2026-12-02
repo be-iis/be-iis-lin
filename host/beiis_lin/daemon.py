@@ -136,7 +136,7 @@ class LinHatDaemon:
         socket_path: str = DEFAULT_SOCKET_PATH,
         socket_mode: int = 0o660,
         lock_path: str | None = None,
-        irq_gpio: int | None = 6,
+        irq_gpio: int | None = None,
         irq_chip: str | None = None,
     ):
         self.bus = bus
@@ -276,9 +276,9 @@ def main():
     parser.add_argument("--socket", default=DEFAULT_SOCKET_PATH)
     parser.add_argument("--mode", type=lambda x: int(x, 8), default=0o660)
     parser.add_argument("--lock-file")
-    parser.add_argument("--irq-gpio", type=int, default=6)
-    parser.add_argument("--irq-chip")
-    parser.add_argument("--no-irq", action="store_true")
+    parser.add_argument("--irq-gpio", type=int, help=argparse.SUPPRESS)
+    parser.add_argument("--irq-chip", help=argparse.SUPPRESS)
+    parser.add_argument("--no-irq", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     daemon = LinHatDaemon(

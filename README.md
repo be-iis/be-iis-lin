@@ -47,8 +47,7 @@ The Unix socket exists only on Linux. The STM32 sees I2C, not the socket.
 - bidirectional LIN1/LIN2 master/slave operation verified with classic and enhanced checksums
 - Unix SOCK_SEQPACKET daemon path verified end-to-end on hardware
 - runtime management, application data, LIN and mboot/recovery verified through beiis-lind
-- tested IRQ hardware path: STM32 PC6 -> isolated IRQ -> Raspberry Pi GPIO6
-- IRQ-driven daemon events are not integrated yet
+- I2C polling for host receive, including boards with the isolated IRQ line disconnected
 - beiis-lind currently exposes a local Unix socket only; no direct TCP listener
 
 ## Repository layout

@@ -18,7 +18,7 @@ Implementation:
 - host/beiis_lin/daemon.py
 
 The daemon currently implements request/reply and firmware progress events.
-Hardware IRQ-driven asynchronous LIN events are future work.
+The host polls the I2C transport when waiting for data.
 
 ## Application I2C transport
 

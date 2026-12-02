@@ -79,7 +79,7 @@ done
 }
 
 echo
-echo "Host IRQ:"
+echo "Host transport (I2C polling):"
 "$venv/bin/python" - "$socket" <<'PY'
 import sys
 from beiis_lin.client import DaemonClient
@@ -92,8 +92,10 @@ finally:
 
 irq = info.get("irq") or {}
 print(irq)
-if not irq.get("enabled"):
-    raise SystemExit("GPIO host IRQ is not active; refusing IRQ performance test")
+# if not irq.get("enabled"):
+#     raise SystemExit("GPIO host IRQ is not active; refusing IRQ performance test")
+if irq.get("enabled") is not False:
+    raise SystemExit("Expected polling with the host IRQ disabled")
 PY
 
 "$venv/bin/python" "$example/bridge.py"   --socket "$socket"   --ifname lin0   --address "${LIN_LOCAL_IP:-10.42.1.1/24}"   --nodes 2   --wire-loopback   --node-namespace "$namespace"   --node-address "${LIN_NODE_IP:-10.42.1.2/24}"   >"$bridge_log" 2>&1 &
