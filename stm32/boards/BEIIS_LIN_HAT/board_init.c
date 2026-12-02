@@ -53,6 +53,9 @@ typedef struct {
 
 static lin_slave_ctx_t lin_slave[2];
 
+// The Pi polls I2C. Uncomment to restore the optional PC6 notification output.
+// #define BEIIS_ENABLE_HOST_IRQ
+#ifdef BEIIS_ENABLE_HOST_IRQ
 #define BEIIS_HOST_IRQ_APP_TX   (1u << 0)
 #define BEIIS_HOST_IRQ_LIN1_RX  (1u << 1)
 #define BEIIS_HOST_IRQ_LIN2_RX  (1u << 2)
@@ -90,6 +93,7 @@ static uint8_t beiis_lin_rx_irq_source(uint8_t channel) {
 void beiis_app_host_irq_set(bool active) {
     beiis_host_irq_source(BEIIS_HOST_IRQ_APP_TX, active);
 }
+#endif
 
 static bool lin_led_resolve(uint8_t channel,lin_led_t led,GPIO_TypeDef **port,uint16_t *pin) {
     if(channel==1) {
@@ -155,7 +159,9 @@ static volatile uint16_t i2c_tx_prefetched;
 static void beiis_gpio_init(void) {
     __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_GPIOB_CLK_ENABLE();
+#ifdef BEIIS_ENABLE_HOST_IRQ
     __HAL_RCC_GPIOC_CLK_ENABLE();
+#endif
 
     GPIO_InitTypeDef g = {0};
 
@@ -192,6 +198,7 @@ static void beiis_gpio_init(void) {
     HAL_GPIO_Init(GPIOA, &g);
     HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4 | GPIO_PIN_8, GPIO_PIN_SET);
 
+#ifdef BEIIS_ENABLE_HOST_IRQ
     // Isolated host IRQ: PC6. Active-high on the STM32 side.
     // The Linux side listens for both edges so isolation polarity is irrelevant.
     g.Pin = GPIO_PIN_6;
@@ -201,6 +208,7 @@ static void beiis_gpio_init(void) {
     HAL_GPIO_Init(GPIOC, &g);
     beiis_host_irq_sources = 0;
     HAL_GPIO_WritePin(GPIOC, GPIO_PIN_6, GPIO_PIN_RESET);
+#endif
 
     // I2C1 target: PB8 SCL, PB9 SDA, AF6 open-drain.
     g.Pin = GPIO_PIN_8 | GPIO_PIN_9;
@@ -594,7 +602,9 @@ int lin_port_slave_rx_set(uint8_t channel,uint8_t id,size_t len,lin_checksum_mod
     ctx->rx_checksum_mode = mode;
     ctx->rx_pos = 0;
     ctx->rx_ready = false;
+#ifdef BEIIS_ENABLE_HOST_IRQ
     beiis_host_irq_source(beiis_lin_rx_irq_source(channel), false);
+#endif
     ctx->state = LIN_SLAVE_WAIT_BREAK;
     ctx->rx_enabled = true;
     lin_port_led_set(channel,LIN_LED_RX,false);
@@ -632,7 +642,9 @@ int lin_port_slave_rx_recv(uint8_t channel,uint8_t *data,size_t cap,size_t *len)
     memcpy(data, ctx->rx_data, ctx->rx_len);
     *len = ctx->rx_len;
     ctx->rx_ready = false;
+#ifdef BEIIS_ENABLE_HOST_IRQ
     beiis_host_irq_source(beiis_lin_rx_irq_source(channel), false);
+#endif
 
     if (!primask) __enable_irq();
     return 1;
@@ -716,7 +728,9 @@ void beiis_lin_uart_irq(uint8_t channel) {
                     memcpy(ctx->rx_data, ctx->rx_work, ctx->rx_len);
                     __asm volatile ("" ::: "memory");
                     ctx->rx_ready = true;
+#ifdef BEIIS_ENABLE_HOST_IRQ
                     beiis_host_irq_source(beiis_lin_rx_irq_source(channel), true);
+#endif
                 }
                 ctx->state = LIN_SLAVE_WAIT_BREAK;
                 lin_port_led_set(channel,LIN_LED_RX,false);

@@ -1,6 +1,7 @@
 import unittest
+from unittest.mock import Mock
 
-from bridge import Reassembler, downlink_id, fragment_packet, uplink_id
+from bridge import IpOverLinBridge, Reassembler, downlink_id, fragment_packet, uplink_id
 
 
 def make_ipv4_packet(size=84):
@@ -17,6 +18,16 @@ def make_ipv4_packet(size=84):
 
 
 class IpBridgeProtocolTest(unittest.TestCase):
+    def test_delayed_slave_frame_needs_no_gpio_client(self):
+        bridge = object.__new__(IpOverLinBridge)
+        bridge.slave = Mock()
+        bridge.slave.slave_rx_recv.side_effect = [None, b"frame"]
+        self.assertEqual(bridge.wait_slave_rx(), b"frame")
+        bridge.slave.slave_rx_recv.return_value = None
+        bridge.slave.slave_rx_recv.side_effect = None
+        with self.assertRaises(TimeoutError):
+            bridge.wait_slave_rx(timeout=0)
+
     def test_fragment_round_trip(self):
         packet = make_ipv4_packet()
         frames = fragment_packet(packet, 7)

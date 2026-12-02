@@ -66,8 +66,7 @@ Check the connection from another shell:
 beiis-lin --socket /tmp/beiis-lin.sock info
 ```
 
-The daemon should report the device protocol and, on Raspberry Pi hardware,
-GPIO6 IRQ information.
+The daemon reports the device protocol and `irq.enabled: false`.
 
 Only one process should own the HAT I2C endpoint. Do not run a direct-I2C client
 while `beiis-lind` is using the same bus/address.
@@ -685,22 +684,10 @@ The executable C example is `examples/runtime/c_basic.c`.
 For production C code, use a real JSON parser. The supplied C file keeps parsing
 minimal on purpose so the socket mechanics remain visible.
 
-## 16. Host IRQ
+## 16. Host polling
 
-STM32 PC6 is connected through the isolation stage to Raspberry Pi GPIO6.
-
-The IRQ is level-based and represents pending host-visible work. Current sources
-include:
-
-- STM32 -> host application FIFO data,
-- completed LIN1 slave receive,
-- completed LIN2 slave receive.
-
-`beiis-lind` uses the Linux GPIO character ABI v2. If GPIO event access is not
-available, normal application receive falls back to polling.
-
-The I2C count/status registers remain the source of truth; the GPIO is a wakeup
-hint, not a replacement for transport framing.
+`data_recv` polls the STM32 application FIFO over I2C. Both LIN channels are
+serviced on the STM32. The external IRQ wire can be left disconnected.
 
 ## 17. Recommended application structure
 

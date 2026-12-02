@@ -47,7 +47,7 @@ The Unix socket exists only on Linux. The STM32 sees I2C, not the socket.
 - bidirectional LIN1/LIN2 master/slave operation verified with classic and enhanced checksums
 - Unix SOCK_SEQPACKET daemon path verified end-to-end on hardware
 - runtime management, application data, LIN and mboot/recovery verified through beiis-lind
-- tested IRQ-driven host path: STM32 PC6 -> isolated IRQ -> Raspberry Pi GPIO6 -> beiis-lind
+- I2C polling for host receive, including boards with the isolated IRQ line disconnected
 - beiis-lind currently exposes a local Unix socket only; no direct TCP listener
 
 ## Repository layout
@@ -102,7 +102,7 @@ Start here:
 - `docs/human/RUNTIME_GUIDE.md` - native LIN control, master/slave paths,
   queries, custom workers, logging, flashing, C and Python integration
 - `docs/human/SOCKET_API.md` - exact Unix `SOCK_SEQPACKET` JSON API
-- `docs/human/HOST.md` - daemon, CLI, ownership and GPIO IRQ
+- `docs/human/HOST.md` - daemon, CLI, ownership and I2C polling
 - `docs/human/FLASHING.md` - SWD and I2C/mboot firmware updates
 - `protocol/APP-RUNTIME.md` - STM32 runtime transport and instance model
 - `examples/runtime/` - executable Python, C and custom-query examples

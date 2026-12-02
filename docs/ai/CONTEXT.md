@@ -15,8 +15,7 @@ them from scattered files.
 - production daemon socket: /run/beiis/lin-hat.sock
 - daemon transport: local Unix SOCK_SEQPACKET only; no native TCP listener
 - STM32 application transport protocol: v3
-- tested Raspberry Pi IRQ input: GPIO6
-- STM32 IRQ source pin: PC6
+- host receive: I2C polling; the external PC6-to-GPIO6 IRQ is disabled
 
 ## Architecture invariant
 

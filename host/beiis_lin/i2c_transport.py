@@ -2,8 +2,6 @@ from __future__ import annotations
 import time
 from smbus2 import SMBus, i2c_msg
 
-from .gpio_irq import HostGpioIrq
-
 REG_STATUS=0x00
 REG_RX_FREE=0x01
 REG_TX_COUNT=0x02
@@ -44,11 +42,13 @@ class I2CBytePipe:
         self._app_frames=[]
         self.irq=None
         self.irq_error=None
-        if irq_gpio is not None:
-            try:
-                self.irq=HostGpioIrq(offset=int(irq_gpio),chip=irq_chip)
-            except OSError as exc:
-                self.irq_error=repr(exc)
+        # The HAT uses I2C polling. Keep legacy IRQ arguments for callers.
+        # if irq_gpio is not None:
+        #     from .gpio_irq import HostGpioIrq
+        #     try:
+        #         self.irq=HostGpioIrq(offset=int(irq_gpio),chip=irq_chip)
+        #     except OSError as exc:
+        #         self.irq_error=repr(exc)
 
     def close(self):
         if self.irq is not None:

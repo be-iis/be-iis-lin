@@ -1,5 +1,8 @@
 # AI context: hardware test status
 
+The hardware results below predate the change to polling-only host operation.
+The IP-over-LIN hardware test with PC6 disconnected is pending.
+
 Verified on real hardware:
 
 - I2C application protocol at 0x42

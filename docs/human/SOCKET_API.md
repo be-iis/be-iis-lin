@@ -249,12 +249,10 @@ bring-up/debug after the persistent runtime has been stopped.
 Normal deployed applications should use `data_send`/`data_recv` through a
 query/native/query path instead.
 
-## GPIO wait operations
+## Legacy GPIO wait operations
 
-`wait_irq` and `drain_irq` exist for host-side coordination.
-
-They are normally implementation details. Applications should usually block on
-`data_recv`; the host transport uses GPIO6 automatically when available.
+`wait_irq` returns `event: false` after a short polling delay. `drain_irq`
+is a no-op. Use `data_recv` to wait for an application frame over I2C.
 
 ## C clients
 

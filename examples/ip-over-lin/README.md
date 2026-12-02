@@ -99,7 +99,7 @@ sudo bash examples/ip-over-lin/test-hardware.sh
 
 The script:
 
-1. starts a temporary `beiis-lind`,
+1. starts a temporary `beiis-lind` and checks that host IRQ is disabled,
 2. creates `lin0 = 10.42.1.1/24`,
 3. creates namespace `beiis-lin-node2`,
 4. creates `lin-node2 = 10.42.1.2/24` inside that namespace,
